@@ -1,6 +1,6 @@
 import React, { use } from "react";
-import { Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { fontStack, markColor, shadowOf, springFor, useStyle } from "../style";
+import { continueRender, delayRender, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { fontStack, loadExtraFont, markColor, shadowOf, springFor, useStyle } from "../style";
 import type { Panel, Style } from "../types";
 import { Ink } from "./Ink";
 import { contrast, plain, RichText, SurfaceContext, useAsset } from "./RichText";
@@ -383,6 +383,38 @@ const Quote: React.FC<{ p: Extract<Panel, { type: "quote" }>; ctx: PanelCtx }> =
   );
 };
 
+/** Typewriter: each word appears at its own time (synced to the voice), letter by letter over ~0.15 s, with a caret. */
+const Typewriter: React.FC<{ p: Extract<Panel, { type: "typewriter" }>; ctx: PanelCtx }> = ({ p, ctx }) => {
+  const s = useStyle();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const family = p.font ?? "Special Elite";
+  const [handle] = React.useState(() => delayRender(`font ${family}`, { timeoutInMilliseconds: 15000 }));
+  React.useEffect(() => { loadExtraFont(family).finally(() => continueRender(handle)); }, [handle, family]);
+  const t = ctx.t0 + frame / fps;
+  const surface = use(SurfaceContext);
+  const ink = contrast("#FFFFFF", surface) >= contrast(s.colors.ink, surface) ? "#FFFFFF" : s.colors.ink;
+  const shown = p.words.filter((w) => t >= w.at);
+  const caret = Math.floor(frame / 8) % 2 === 0 ? 1 : 0;
+  return (
+    <div style={{ width: ctx.width, fontFamily: `"${family}", "Courier New", monospace`, fontSize: p.size ?? 88, lineHeight: 1.25, color: ink, textAlign: "center", textWrap: "balance" }}>
+      {p.words.map((w, i) => {
+        const on = t >= w.at;
+        const k = Math.min(1, Math.max(0, (t - w.at) / 0.15));
+        const txt = w.text.replace(/\*/g, "");
+        const accent = /^\*.*\*[^*]*$/.test(w.text);
+        return (
+          <span key={i} style={{ opacity: on ? 1 : 0, color: accent ? s.colors.accent : undefined }}>
+            {on ? txt.slice(0, Math.max(1, Math.ceil(txt.length * k))) : txt}
+            {i < p.words.length - 1 ? " " : ""}
+          </span>
+        );
+      })}
+      <span style={{ opacity: shown.length < p.words.length || frame % 16 < 8 ? caret : 0, color: s.colors.accent }}>▍</span>
+    </div>
+  );
+};
+
 export const PanelView: React.FC<{ panel: Panel; ctx: PanelCtx; areaH: number }> = ({ panel, ctx, areaH }) => {
   switch (panel.type) {
     case "title": return <Title p={panel} ctx={ctx} />;
@@ -393,6 +425,7 @@ export const PanelView: React.FC<{ panel: Panel; ctx: PanelCtx; areaH: number }>
     case "compare": return <Compare p={panel} ctx={ctx} />;
     case "chat": return <Chat p={panel} ctx={ctx} />;
     case "typing": return <Typing p={panel} ctx={ctx} />;
+    case "typewriter": return <Typewriter p={panel} ctx={ctx} />;
     case "icon": return <Icon p={panel} ctx={ctx} />;
     case "quote": return <Quote p={panel} ctx={ctx} />;
     default: return null;

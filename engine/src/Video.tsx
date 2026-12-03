@@ -165,11 +165,12 @@ const Edit: React.FC<Props & { assets: string }> = ({ video, words, beats, style
   const zoom = layout === "inset" ? 1 : beat?.zoom ?? ((layout === "face" || layout === "split") && idx % 2 === 1 ? style.punchIn : 1);
 
   // zoom-out: the whole frame shrinks into a card (animated in, unless the beat before was already zoomed out)
-  const ib = beat && layout === "inset" ? insetBox(style, !!beat.panel) : null;
+  const panelBelow = (b: Beat) => !!b.panel && b.panelAlign !== "bottom"; // bottom = card stays big, panel overlaps it
+  const ib = beat && layout === "inset" ? insetBox(style, panelBelow(beat)) : null;
   let insetCss: React.CSSProperties = {};
   if (beat && ib) {
     const prev = beats[idx - 1];
-    const prevIb = prev && prev.layout === "inset" && Math.abs(prev.e - beat.s) < 0.05 ? insetBox(style, !!prev.panel) : null;
+    const prevIb = prev && prev.layout === "inset" && Math.abs(prev.e - beat.s) < 0.05 ? insetBox(style, panelBelow(prev)) : null;
     const p = spring({ frame: frame - Math.round(beat.s * fps), fps, config: springFor(style), durationInFrames: 14 });
     const from = prevIb ?? { k: 1, centerY: H / 2 };
     const k = from.k + (ib.k - from.k) * p;
@@ -207,9 +208,12 @@ const Edit: React.FC<Props & { assets: string }> = ({ video, words, beats, style
         const from = Math.round(b.s * fps) + settling;
         const dur = Math.max(1, Math.round(b.e * fps) - from);
         const fill = b.panel.type === "media" && !!b.panel.fill;
-        const ibx = b.layout === "inset" ? insetBox(style, true) : null;
+        const over = b.layout === "inset" && b.panelAlign === "bottom";
+        const ibx = b.layout === "inset" ? insetBox(style, !over) : null;
         const area = ibx
-          ? { top: Math.round(ibx.bottom + 50), height: Math.max(160, SAFE.bottom - Math.round(ibx.bottom + 50)), width: SAFE.right - SAFE.left, left: SAFE.left }
+          ? over
+            ? { top: Math.round(Math.min(ibx.bottom, SAFE.bottom + 60) - 340), height: 320, width: SAFE.right - SAFE.left, left: SAFE.left }
+            : { top: Math.round(ibx.bottom + 50), height: Math.max(160, SAFE.bottom - Math.round(ibx.bottom + 50)), width: SAFE.right - SAFE.left, left: SAFE.left }
           : areaFor(b.layout, splitY, fill);
         // top-aligned panels get a shorter area that starts at the top of the safe zone, so they sit higher
         if (b.panelAlign === "top" && !ibx && !fill) area.height = Math.min(area.height, 400);

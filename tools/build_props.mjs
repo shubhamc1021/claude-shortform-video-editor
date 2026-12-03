@@ -34,7 +34,7 @@ if (!fs.existsSync(cut)) { console.error(`no cut.mp4 in projects/${slug} yet`); 
 const duration = read("words.json").duration;
 
 // ---- check the edit ----
-const PANELS = new Set(["title", "stat", "list", "media", "logos", "compare", "chat", "typing", "icon", "quote"]);
+const PANELS = new Set(["title", "stat", "list", "media", "logos", "compare", "chat", "typing", "typewriter", "icon", "quote"]);
 const LAYOUTS = new Set(["face", "split", "full", "overlay", "inset"]);
 const SFX = new Set(["whoosh", "pop", "chime", "chew"]);
 const isColour = (v) => /^(#|rgb|hsl)/i.test(v);
@@ -63,7 +63,7 @@ beats.forEach((b, i) => {
   if (typeof b.sfx === "string" && !SFX.has(b.sfx) && !fs.existsSync(path.join(P, "assets", b.sfx.replace(/^assets\//, "")))) problems.push(`${n}: sound "${b.sfx}" isn't built in (${[...SFX].join(", ")}) and isn't in assets/`);
   if (b.panel && !PANELS.has(b.panel.type)) problems.push(`${n}: panel type "${b.panel.type}" doesn't exist (${[...PANELS].join(", ")})`);
   for (const a of assetsOf(b.panel)) if (!fs.existsSync(path.join(P, "assets", a.replace(/^assets\//, "")))) problems.push(`${n}: can't find assets/${a.replace(/^assets\//, "")}`);
-  if (b.e - b.s > 4.5 && b.panel && !["list", "logos", "chat", "typing", "media"].includes(b.panel.type)) warnings.push(`${n}: ${(b.e - b.s).toFixed(1)}s on one static ${b.panel.type}. Split it or add something that changes.`);
+  if (b.e - b.s > 4.5 && b.panel && !["list", "logos", "chat", "typing", "typewriter", "media"].includes(b.panel.type)) warnings.push(`${n}: ${(b.e - b.s).toFixed(1)}s on one static ${b.panel.type}. Split it or add something that changes.`);
   if (b.e - b.s < 0.4) warnings.push(`${n}: only ${(b.e - b.s).toFixed(2)}s long, hard to read`);
 });
 if (beats.length && beats[0].s > 0.05) warnings.push(`nothing planned for the first ${beats[0].s}s (the hook!)`);

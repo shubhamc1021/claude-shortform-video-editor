@@ -19,6 +19,7 @@
 - `zoom`: face punch-in, like `1.15`. Unset = face/split beats alternate wide and punched-in automatically.
 - `enter`: `up` `down` `left` `right` `pop` `fade` `none`. Unset = cycles automatically.
 - `captions`: `false` hides captions for that beat (for example over a screenshot full of text).
+- `panelAlign` on an `inset` beat: `"bottom"` keeps the video card big (backgrounds as a margin) and lays the panel on a card over its lower part.
 - `panelAlign`: `"top"` puts the panel high in a shorter area (keeps overlay cards clear of the face); `"bottom"` makes it a lower third (name labels; titles when the face sits high); default centre.
 - `note`: why the beat exists. Shows on the storyboard card.
 - `bg` (inset, or full to put a full-screen card on an image/colour instead of the blurred video): `"#hex"` colour or an image/video file in `assets/`, e.g. an outfit-matched colour or a background the creator picked on Pinterest. Unset = the palette canvas. Consecutive inset beats with the same layout don't re-animate.
@@ -72,6 +73,12 @@ A screenshot, photo or video clip (`.mp4` `.mov` play muted).
 - `frame`: `card` (default) | `browser` (window with an address bar) | `phone` (phone bezel, for app screenshots) | `none`.
 - `focus`: a box on the image (0 to 1 fractions of its width/height) that gets circled at `at`; with `"zoom": true` the camera pushes into it instead. Use it to point at the exact line being talked about.
 - `fill: true`: covers the whole layout area edge to edge with a slow push-in (B-roll). With `layout: "full"` it's full screen.
+
+### typewriter
+```json
+{ "type": "typewriter", "words": [{ "text": "“Do", "at": 72.3 }, { "text": "*heavy*", "at": 73.4 }], "size": 110 }
+```
+Words appear one by one at their own times (take them from words.json so they're typed as they're said), in a typewriter font (`font`, default "Special Elite"); `*word*` = accent. Pair with a typewriter sound. Use for a key sentence on a `full` beat with a paper/image `bg`.
 
 ### logos
 ```json

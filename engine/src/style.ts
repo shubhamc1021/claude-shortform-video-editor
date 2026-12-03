@@ -138,4 +138,14 @@ export const accentFont = (s: Style): React.CSSProperties =>
     ? { fontFamily: `"${s.fonts.accent}", Georgia, serif`, fontStyle: s.fonts.accentItalic === false ? "normal" : "italic", fontWeight: s.fonts.accentWeight ?? 600 }
     : {};
 
+/** Load one extra Google Font for a panel (e.g. a typewriter face); resolves even if it fails. */
+const extraFonts = new Map<string, Promise<void>>();
+export const loadExtraFont = (family: string) => {
+  if (!extraFonts.has(family)) {
+    const fam = encodeURIComponent(family).replace(/%20/g, "+");
+    extraFonts.set(family, css(`https://fonts.googleapis.com/css2?family=${fam}&display=block`).then(() => document.fonts.load(`40px "${family}"`)).then(() => undefined, () => undefined));
+  }
+  return extraFonts.get(family)!;
+};
+
 export const fontStack = (f: string) => `"${f}", -apple-system, "Helvetica Neue", Arial, sans-serif`;

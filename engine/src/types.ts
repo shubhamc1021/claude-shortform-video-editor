@@ -35,7 +35,9 @@ export type Panel =
   | { type: "chat"; messages: { from: "me" | "them"; text: string; at?: number; name?: string }[]; app?: string }
   | { type: "typing"; text: string; label?: string; variant?: "prompt" | "search" | "terminal"; result?: string; resultAt?: number }
   | { type: "icon"; emoji?: string; src?: string; label?: string }
-  | { type: "quote"; text: string; author?: string };
+  | { type: "quote"; text: string; author?: string }
+  // words appear one by one, each at its own time (cut timeline), in a typewriter font; *word* = accent
+  | { type: "typewriter"; words: { text: string; at: number }[]; size?: number; font?: string };
 
 export type Beat = {
   s: number; // start, seconds on the cut timeline (start on the word that names the thing)
