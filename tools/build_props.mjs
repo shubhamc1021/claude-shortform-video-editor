@@ -26,7 +26,9 @@ const read = (f, fallback) => {
 const edit = read("edit.json");
 const words = read("words.json").words;
 const stylePath = path.join(ROOT, "my-style", "style.json");
-const style = fs.existsSync(stylePath) ? JSON.parse(fs.readFileSync(stylePath, "utf8")) : {};
+const baseStyle = fs.existsSync(stylePath) ? JSON.parse(fs.readFileSync(stylePath, "utf8")) : {};
+// a project can tweak the style for one video (edit.json "style"), e.g. pill captions over a busy outfit
+const deepMerge = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b ?? {})) o[k] = v && typeof v === "object" && !Array.isArray(v) ? deepMerge(a?.[k] ?? {}, v) : v; return o; };
 const cut = path.join(P, "cut.mp4");
 if (!fs.existsSync(cut)) { console.error(`no cut.mp4 in projects/${slug} yet`); process.exit(2); }
 const duration = read("words.json").duration;
@@ -140,7 +142,7 @@ const props = {
   keywords: edit.keywords ?? [],
   captionY: edit.captionY,
   stickers,
-  style,
+  style: deepMerge(baseStyle, edit.style),
 };
 fs.writeFileSync(path.join(P, ".props.json"), JSON.stringify(props));
 console.log(`edit checks out: ${beats.length} beats over ${duration}s`);

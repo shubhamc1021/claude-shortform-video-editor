@@ -45,7 +45,7 @@ export type Beat = {
   zoom?: number; // face punch-in (1 = none). Face/split beats alternate automatically if unset
   enter?: Enter; // how the graphic arrives (cycles automatically if unset)
   captions?: boolean; // false hides captions for this beat
-  panelAlign?: "top" | "center"; // where the panel sits in its area (default centre)
+  panelAlign?: "top" | "center" | "bottom"; // where the panel sits (top = high, clear of the face; bottom = lower third); default centre
   bgTone?: string; // set by build_props: average colour of an image bg, so text on it picks a readable colour
   bg?: string; // inset only: "#hex" colour or an image/video in assets/ (e.g. an outfit-matched Pinterest pick)
   sfx?: SfxName | string | false; // sound at the start of the beat: built-in name or a file in assets/; false = none

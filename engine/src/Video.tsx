@@ -212,6 +212,8 @@ const Edit: React.FC<Props & { assets: string }> = ({ video, words, beats, style
           : areaFor(b.layout, splitY, fill);
         // top-aligned panels get a shorter area that starts at the top of the safe zone, so they sit higher
         if (b.panelAlign === "top" && !ibx && !fill) area.height = Math.min(area.height, 400);
+        // bottom: a lower third, for name labels and titles when the face sits high in the frame
+        if (b.panelAlign === "bottom" && !ibx && !fill) Object.assign(area, { top: SAFE.bottom - 380, height: 380 });
         const enter: Enter = fill ? "fade" : b.enter ?? (style.motion.energy === "calm" ? "fade" : ENTERS[i % ENTERS.length]);
         // panels lay out a little narrower than the area: the entrance pop + slow push-in grow them ~4%
         const inner = fill ? area.width : Math.round(area.width * 0.94);
@@ -219,7 +221,7 @@ const Edit: React.FC<Props & { assets: string }> = ({ video, words, beats, style
         return (
           <Sequence key={i} from={from} durationInFrames={dur} layout="none" name={`beat ${i + 1}: ${b.panel.type}`}>
             <SurfaceContext.Provider value={surfaceFor(b, style)}>
-            <div style={{ position: "absolute", ...area, display: "flex", alignItems: b.panelAlign === "top" ? "flex-start" : "center", justifyContent: "center" }}>
+            <div style={{ position: "absolute", ...area, display: "flex", alignItems: b.panelAlign === "top" ? "flex-start" : b.panelAlign === "bottom" ? "flex-end" : "center", justifyContent: "center" }}>
               <Arrive enter={enter} dur={dur}>
                 {fill ? (
                   <div style={{ width: area.width, height: area.height }}>
