@@ -21,7 +21,7 @@
 - `captions`: `false` hides captions for that beat (for example over a screenshot full of text).
 - `panelAlign`: `"top"` puts the panel high in a shorter area (keeps overlay cards clear of the face); `"bottom"` makes it a lower third (name labels; titles when the face sits high); default centre.
 - `note`: why the beat exists. Shows on the storyboard card.
-- `bg` (inset only): `"#hex"` colour or an image/video file in `assets/`, e.g. an outfit-matched colour or a background the creator picked on Pinterest. Unset = the palette canvas. Consecutive inset beats with the same layout don't re-animate.
+- `bg` (inset, or full to put a full-screen card on an image/colour instead of the blurred video): `"#hex"` colour or an image/video file in `assets/`, e.g. an outfit-matched colour or a background the creator picked on Pinterest. Unset = the palette canvas. Consecutive inset beats with the same layout don't re-animate.
 - `sfx`: `"whoosh"` | `"pop"` | `"chime"` | `"chew"` (built in, soft, made for this editor) or a sound file in `assets/`; `false` silences an automatic one. `sfxAt` plays it at a set time instead of the beat start. With `"sfx": {"auto": true}` in style.json, a fresh zoom-out gets a whoosh and a fresh full-screen card gets a chime automatically. Use `pop` by hand for small things popping in (a logo, a person's photo). Keep it sparing: sounds should feel like texture, not effects.
 - `faceCenter`: where the face's centre sits in the frame, 0 = top, 1 = bottom. Read it off `./edit face <slug>`. Split layout uses it to keep the face framed high.
 - `style` (top level): overrides for this video only, merged into my-style/style.json, e.g. `{"captions": {"style": "pill"}}` when white captions would sit on a busy outfit.

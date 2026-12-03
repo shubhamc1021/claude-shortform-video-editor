@@ -58,7 +58,7 @@ beats.forEach((b, i) => {
   if (!LAYOUTS.has(b.layout)) problems.push(`${n}: layout "${b.layout}" isn't one of ${[...LAYOUTS].join(", ")}`);
   if ((b.layout === "split" || b.layout === "full" || b.layout === "overlay") && !b.panel) problems.push(`${n}: "${b.layout}" layout needs a panel`);
   if (b.layout === "face" && b.panel) problems.push(`${n}: "face" layout has no room for a panel (it would cover the face). Use "overlay" for a small card on the face, or "split".`);
-  if (b.bg !== undefined && b.layout !== "inset") warnings.push(`${n}: "bg" only shows on "inset" (zoom-out) beats`);
+  if (b.bg !== undefined && b.layout !== "inset" && b.layout !== "full") warnings.push(`${n}: "bg" only shows on "inset" (zoom-out) and "full" beats`);
   if (b.bg && !isColour(b.bg) && !fs.existsSync(path.join(P, "assets", b.bg.replace(/^assets\//, "")))) problems.push(`${n}: can't find background assets/${b.bg.replace(/^assets\//, "")}`);
   if (typeof b.sfx === "string" && !SFX.has(b.sfx) && !fs.existsSync(path.join(P, "assets", b.sfx.replace(/^assets\//, "")))) problems.push(`${n}: sound "${b.sfx}" isn't built in (${[...SFX].join(", ")}) and isn't in assets/`);
   if (b.panel && !PANELS.has(b.panel.type)) problems.push(`${n}: panel type "${b.panel.type}" doesn't exist (${[...PANELS].join(", ")})`);
@@ -105,7 +105,7 @@ if (fs.existsSync(sfxSrc)) {
 
 // average colour of each image background, so text on it can pick a readable colour
 for (const b of beats) {
-  if (b.layout !== "inset" || !b.bg || isColour(b.bg)) continue;
+  if ((b.layout !== "inset" && b.layout !== "full") || !b.bg || isColour(b.bg)) continue;
   try {
     const f = path.join(P, "assets", b.bg.replace(/^assets\//, ""));
     const px = execFileSync("ffmpeg", ["-loglevel", "error", "-i", f, "-frames:v", "1", "-vf", "scale=1:1:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);

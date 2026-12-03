@@ -45,7 +45,7 @@ const captionY = (layout: Layout, splitY: number) => (layout === "split" ? split
 
 /** The colour a beat's panel text sits on, so accent words pick a readable colour. */
 const surfaceFor = (b: Beat, s: Style) => {
-  if (b.layout === "inset") return b.bg && /^#/.test(b.bg) ? b.bg : b.bg ? b.bgTone || "#202020" : s.colors.background;
+  if (b.layout === "inset" || (b.layout === "full" && b.bg)) return b.bg && /^#/.test(b.bg) ? b.bg : b.bg ? b.bgTone || "#202020" : s.colors.background;
   if (b.layout === "overlay" || s.background === "blur") return "#202020"; // over video
   return s.colors.background;
 };
@@ -188,7 +188,8 @@ const Edit: React.FC<Props & { assets: string }> = ({ video, words, beats, style
 
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {(layout === "split" || layout === "full") && <Background video={src} />}
+      {(layout === "split" || (layout === "full" && !beat?.bg)) && <Background video={src} />}
+      {layout === "full" && beat?.bg && <InsetBackground bg={beat.bg} t0={beat.s} dur={beat.e - beat.s} />}
       {layout === "inset" && beat && <InsetBackground bg={beat.bg} t0={beat.s} dur={beat.e - beat.s} />}
 
       {/* one video element for the whole edit, so the audio never stops; layouts only move it */}
