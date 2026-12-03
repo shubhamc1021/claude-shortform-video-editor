@@ -212,7 +212,7 @@ const Edit: React.FC<Props & { assets: string }> = ({ video, words, beats, style
         const ibx = b.layout === "inset" ? insetBox(style, !over) : null;
         const area = ibx
           ? over
-            ? { top: Math.round(Math.min(ibx.bottom, SAFE.bottom + 60) - 340), height: 320, width: SAFE.right - SAFE.left, left: SAFE.left }
+            ? { top: Math.round(Math.min(ibx.bottom, SAFE.bottom + 60) - 440), height: 420, width: SAFE.right - SAFE.left, left: SAFE.left }
             : { top: Math.round(ibx.bottom + 50), height: Math.max(160, SAFE.bottom - Math.round(ibx.bottom + 50)), width: SAFE.right - SAFE.left, left: SAFE.left }
           : areaFor(b.layout, splitY, fill);
         // top-aligned panels get a shorter area that starts at the top of the safe zone, so they sit higher
