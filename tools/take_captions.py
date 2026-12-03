@@ -35,9 +35,10 @@ with tempfile.TemporaryDirectory() as tmp:
                              condition_on_previous_text=False)
         off = sg["cut_s"] + (ins["insert_dur"] if ins and sg["cut_s"] >= ins["insert_at"] - 0.01 else 0)
         dur = sg["e"] - sg["s"]
+        sp = sg.get("speed", 1.0)  # sped-up takes: word times shrink by the same factor
         words = [w for s in r["segments"] for w in s["words"] if w["start"] < dur]
         for w in words:
-            out.append({"text": w["word"].strip(), "s": round(off + w["start"], 2), "e": round(off + min(w["end"], dur), 2)})
+            out.append({"text": w["word"].strip(), "s": round(off + w["start"] / sp, 2), "e": round(off + min(w["end"], dur) / sp, 2)})
         print(f"#{k + 1:<3} {off:6.2f}s  {' '.join(w['word'].strip() for w in words)}")
 for a, b in zip(out, out[1:]):
     a["e"] = min(a["e"], b["s"])

@@ -30,7 +30,7 @@ Skip this whole file if the video is already edited (`./edit precut <slug>`). Ne
    - **Hesitation inside a take (> 0.12s):** split it into two picks around the pause. Before keeping both halves, check each half with `./edit words`: a pause often hides a restart, or a laugh or breath that isn't a word.
    - Start every pick on the first real word. If there's a short sound right before it (laugh, breath, click), start after it.
 3. `./edit check <slug>` transcribes every pick on its own and flags repeats, restarts hidden across a breath, filler, fragments and non-speech sounds. Fix every FLAG in picks.json and run it again until it says `clean`.
-4. `./edit cut <slug>` assembles `cut.mp4` + `cut_map.json`.
+4. `./edit cut <slug>` assembles `cut.mp4` + `cut_map.json`. To tighten a slow stretch, add a speed as a 4th value on those picks (`[s, e, "note", 1.1]`): the voice is time-stretched with its pitch kept. 1.05-1.12 sounds natural; keep comedic timing, emotional lines and deliberate pauses at 1.0.
 5. `./edit verify <slug>`: zero dead space, a read-through of every take on the cut (in order? anything said twice? did a last word lose its ending, like a plural "s"?). If a word got clipped, give that pick a later end and cut again.
 6. **Show the creator the cut before editing it.** Send `projects/<slug>/cut.mp4`. Tell them the length (raw → cut) and anywhere they said something different from the script (kept as said). Apply their notes in picks.json, then repeat steps 3 to 5.
 
